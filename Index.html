@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDC Therapy Device</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #020617, #0f172a);
+    color: #e2e8f0;
+    text-align: center;
+}
+
+/* HEADER */
+.header {
+    margin-top: 20px;
+}
+
+.header h2 {
+    color: #38bdf8;
+}
+
+.credit {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+/* DEVICE */
+.device {
+    width: 360px;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(30,41,59,0.6);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 30px rgba(0,0,0,0.7);
+}
+
+/* SCREEN */
+.screen {
+    background: #020617;
+    color: #22c55e;
+    padding: 15px;
+    border-radius: 12px;
+    font-family: monospace;
+    text-align: left;
+    box-shadow: inset 0 0 10px black;
+}
+
+/* CONTROLS */
+.controls {
+    margin-top: 15px;
+}
+
+input, select {
+    width: 90%;
+    margin: 6px;
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+}
+
+/* BUTTONS */
+button {
+    padding: 10px 15px;
+    margin: 8px;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.power {
+    background: linear-gradient(45deg, #22c55e, #4ade80);
+}
+
+.stop {
+    background: linear-gradient(45deg, #ef4444, #f87171);
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(255,255,255,0.3);
+}
+
+/* LEG */
+.leg {
+    width: 70px;
+    height: 180px;
+    margin: 20px auto;
+    border-radius: 40px;
+    background: #3b82f6;
+    transition: 0.2s;
+    box-shadow: 0 0 10px #3b82f6;
+}
+
+.contract {
+    background: #ef4444;
+    transform: scaleY(0.9);
+    box-shadow: 0 0 15px #ef4444;
+}
+
+/* WAVE */
+canvas {
+    background: black;
+    border-radius: 10px;
+    margin-top: 10px;
+    box-shadow: inset 0 0 10px black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>IDC Therapy Professional Device</h2>
+    <div class="credit">Prepared by: Section C1</div>
+</div>
+
+<div class="device">
+
+<div class="screen" id="screen">
+POWER: OFF
+</div>
+
+<div class="controls">
+
+<label>Intensity</label>
+<input type="range" id="intensity" min="1" max="10" value="5">
+
+<label>ON Time (sec)</label>
+<input type="number" id="onTime" value="2">
+
+<label>OFF Time (sec)</label>
+<input type="number" id="offTime" value="2">
+
+<label>Total Time (sec)</label>
+<input type="number" id="totalTime" value="20">
+
+<select id="mode">
+<option value="intermittent">Intermittent</option>
+<option value="continuous">Continuous</option>
+</select>
+
+<br>
+<button class="power" onclick="start()">START</button>
+<button class="stop" onclick="stop()">STOP</button>
+
+</div>
+
+<div class="leg" id="leg"></div>
+
+<canvas id="wave" width="300" height="120"></canvas>
+
+</div>
+
+<audio id="beep">
+<source src="https://www.soundjay.com/buttons/beep-07.wav">
+</audio>
+
+<script>
+let running = false;
+let ctx = document.getElementById("wave").getContext("2d");
+let interval;
+
+function drawWave(active, intensity) {
+    ctx.clearRect(0, 0, 300, 120);
+    ctx.beginPath();
+
+    let amp = intensity * 4;
+
+    for (let x = 0; x < 300; x++) {
+        let y = active ? 60 + Math.sin(x * 0.15) * amp : 60;
+        ctx.lineTo(x, y);
+    }
+
+    ctx.strokeStyle = active ? "#22c55e" : "gray";
+    ctx.stroke();
+}
+
+function updateScreen(text) {
+    document.getElementById("screen").innerText = text;
+}
+
+function start() {
+    if (running) return;
+
+    running = true;
+
+    let intensity = parseInt(document.getElementById("intensity").value);
+    let onTime = parseInt(document.getElementById("onTime").value);
+    let offTime = parseInt(document.getElementById("offTime").value);
+    let totalTime = parseInt(document.getElementById("totalTime").value);
+    let mode = document.getElementById("mode").value;
+
+    let time = 0;
+    let cycle = onTime + offTime;
+
+    interval = setInterval(() => {
+
+        let active = true;
+
+        if (mode === "intermittent") {
+            active = (time % cycle) < onTime;
+        }
+
+        drawWave(active, intensity);
+
+        let leg = document.getElementById("leg");
+
+        if (active) {
+            leg.classList.add("contract");
+            document.getElementById("beep").play();
+        } else {
+            leg.classList.remove("contract");
+        }
+
+        updateScreen(
+            "POWER: ON\n" +
+            "MODE: " + mode + "\n" +
+            "INTENSITY: " + intensity + "\n" +
+            "TIME: " + (totalTime - time) + "s"
+        );
+
+        time++;
+
+        if (time >= totalTime) {
+            stop();
+        }
+
+    }, 1000);
+}
+
+function stop() {
+    running = false;
+    clearInterval(interval);
+
+    updateScreen("POWER: OFF");
+    drawWave(false, 0);
+
+    document.getElementById("leg").classList.remove("contract");
+}
+</script>
+
+</body>
+</html>
