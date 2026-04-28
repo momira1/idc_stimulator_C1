@@ -1,8 +1,61 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>My Page</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDC Therapy Device Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .button {
+            display: inline-block;
+            margin: 10px 0;
+            padding: 10px 20px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .button:hover {
+            background-color: #4cae4c;
+        }
+    </style>
 </head>
 <body>
-    <h1>Welcome to my page!</h1>
+    <div class="container">
+        <h1>Interactive IDC Therapy Device Simulator</h1>
+        <p>Use the buttons below to start the simulation.</p>
+        <button class="button" onclick="startSimulation()">Start Simulation</button>
+        <button class="button" onclick="stopSimulation()">Stop Simulation</button>
+    </div>
+    <script>
+        function startSimulation() {
+            alert('Simulation started!');
+            // Add functionality for starting the simulation
+        }
+
+        function stopSimulation() {
+            alert('Simulation stopped!');
+            // Add functionality for stopping the simulation
+        }
+    </script>
 </body>
 </html>
